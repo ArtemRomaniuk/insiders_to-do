@@ -12,8 +12,12 @@ import {
   Chip,
   Container,
   Stack,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from "@mui/material";
-import { Delete, Logout } from "@mui/icons-material";
+import { Delete, Logout, Edit } from "@mui/icons-material";
 import { useNavigate } from "react-router";
 import {
   useTasks,
@@ -39,6 +43,11 @@ export default function TasksPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+
   const { data: tasks, isLoading } = useTasks(filter);
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
@@ -55,6 +64,31 @@ export default function TasksPage() {
   const handleLogout = () => {
     localStorage.removeItem("token");
     navigate("/auth");
+  };
+
+  const handleOpenEditDialog = (task) => {
+    setEditingTask(task);
+    setEditTitle(task.title);
+    setEditDescription(task.description || "");
+    setIsEditDialogOpen(true);
+  };
+
+  const handleCloseEditDialog = () => {
+    setIsEditDialogOpen(false);
+    setEditingTask(null);
+    setEditTitle("");
+    setEditDescription("");
+  };
+
+  const handleSaveEdit = () => {
+    if (!editTitle.trim()) return;
+    updateTask.mutate({
+      id: editingTask.id,
+      title: editTitle,
+      description: editDescription,
+      status: editingTask.status,
+    });
+    handleCloseEditDialog();
   };
 
   return (
@@ -123,19 +157,31 @@ export default function TasksPage() {
                   }}
                 >
                   <Box flex={1}>
-                    <Typography variant="subtitle1">{task.title}</Typography>
+                    <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
+                      {task.title}
+                    </Typography>
                     {task.description && (
-                      <Typography variant="body2" color="text.secondary">
+                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
                         {task.description}
                       </Typography>
                     )}
                   </Box>
-                  <IconButton
-                    size="small"
-                    onClick={() => deleteTask.mutate(task.id)}
-                  >
-                    <Delete fontSize="small" />
-                  </IconButton>
+                  <Stack direction="row" spacing={0.5}>
+                    <IconButton
+                      size="small"
+                      onClick={() => handleOpenEditDialog(task)}
+                      color="primary"
+                    >
+                      <Edit fontSize="small" />
+                    </IconButton>
+                    <IconButton
+                      size="small"
+                      onClick={() => deleteTask.mutate(task.id)}
+                      color="error"
+                    >
+                      <Delete fontSize="small" />
+                    </IconButton>
+                  </Stack>
                 </Box>
                 <Box mt={1} display="flex" gap={1}>
                   {Object.keys(STATUS_LABELS).map((s) => (
@@ -156,6 +202,44 @@ export default function TasksPage() {
           ))}
         </Stack>
       )}
+
+      <Dialog
+        open={isEditDialogOpen}
+        onClose={handleCloseEditDialog}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle>Edit task</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ mt: 1 }}>
+            <TextField
+              label="Title"
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              fullWidth
+              required
+            />
+            <TextField
+              label="Description"
+              value={editDescription}
+              onChange={(e) => setEditDescription(e.target.value)}
+              fullWidth
+              multiline
+              rows={3}
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseEditDialog}>Cancel</Button>
+          <Button
+            onClick={handleSaveEdit}
+            variant="contained"
+            disabled={!editTitle.trim()}
+          >
+            Save
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Container>
   );
 }
