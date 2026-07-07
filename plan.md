@@ -5,9 +5,9 @@
 - [x] Docker + PostgreSQL
 - [x] Express.js
 - [x] Sequelize
-- [ ] models
-- [ ] JWT
-- [ ] CRUD
+- [x] models
+- [x] Auth
+- [x] CRUD
 
 ## Frontend
 

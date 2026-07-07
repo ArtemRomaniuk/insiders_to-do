@@ -13,6 +13,7 @@ export default sequelize.define("Task", {
   },
   description: {
     type: DataTypes.TEXT,
+    defaultValue: "",
     allowNull: false,
   },
   status: {
