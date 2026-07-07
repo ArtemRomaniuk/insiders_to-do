@@ -11,7 +11,7 @@
 
 ## Frontend
 
-- [ ] MUI
-- [ ] React query
-- [ ] axios
-- [ ] Auth
+- [x] MUI
+- [x] React query
+- [x] axios
+- [x] Auth
